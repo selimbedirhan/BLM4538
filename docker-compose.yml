@@ -1,0 +1,67 @@
+# =============================================================================
+#  Docker Compose — Focus With SBÖ Geliştirme Ortamı
+#
+#  Bu dosya, uygulamanın ihtiyaç duyduğu harici servisleri (veritabanı ve
+#  önbellek) Docker container'ları olarak ayağa kaldırır. Geliştiricinin
+#  bilgisayarına PostgreSQL veya Redis kurmasına gerek kalmaz.
+#
+#  Kullanım:  docker-compose up -d
+#  Durdurma:  docker-compose down
+#  Silme:     docker-compose down -v  (veritabanı verileri de silinir)
+# =============================================================================
+
+version: '3.9'
+
+services:
+
+  # ---------------------------------------------------------------------------
+  #  PostgreSQL — Ana İlişkisel Veritabanı
+  #
+  #  Kullanıcı bilgileri, odaklanma oturumları, odalar, mesajlar gibi
+  #  tüm kalıcı veriler bu veritabanında saklanır.
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine          # Hafif Alpine tabanlı PostgreSQL 16
+    container_name: focuswithsbo-db    # Container'a okunabilir bir isim
+    restart: unless-stopped            # Çökerse otomatik yeniden başlat
+    environment:
+      POSTGRES_DB: focuswithsbo        # Otomatik oluşturulacak veritabanı adı
+      POSTGRES_USER: focususer         # Veritabanı kullanıcı adı
+      POSTGRES_PASSWORD: focuspass     # Veritabanı şifresi (dev ortamı için)
+    ports:
+      - "5432:5432"                    # Host:Container port eşlemesi
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   # Veriyi kalıcı tut
+    networks:
+      - focuswithsbo-network
+
+  # ---------------------------------------------------------------------------
+  #  Redis — Önbellekleme ve Oturum Yönetimi
+  #
+  #  Liderlik tabloları ve aktif odaklanma oturumları gibi hızlı
+  #  erişim gerektiren veriler için kullanılacak (Hafta 9'da aktif).
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine             # Hafif Alpine tabanlı Redis 7
+    container_name: focuswithsbo-cache
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - focuswithsbo-network
+
+# =============================================================================
+#  Docker Volume Tanımları — Verilerin kalıcılığını sağlar
+# =============================================================================
+volumes:
+  postgres_data:                       # PostgreSQL verileri
+  redis_data:                          # Redis verileri
+
+# =============================================================================
+#  Docker Network Tanımı — Container'lar arası iletişim
+# =============================================================================
+networks:
+  focuswithsbo-network:
+    driver: bridge
