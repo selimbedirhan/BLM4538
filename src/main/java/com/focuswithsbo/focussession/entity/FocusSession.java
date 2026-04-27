@@ -29,14 +29,16 @@ import java.util.UUID;
  * Bir kullanıcının birden fazla oturumu olabilir (ManyToOne ilişki).
  *
  * Alanlar:
- * - id:               Benzersiz tanımlayıcı (UUID)
- * - user:             Oturumu gerçekleştiren kullanıcı (FK → users.id)
- * - startTime:        Oturumun başladığı an (UTC)
- * - endTime:          Oturumun bittiği an, null ise henüz devam ediyor
- * - durationMinutes:  Toplam odaklanma süresi (dakika). Oturum bitince hesaplanır.
- * - mode:             Çalışma modu (POMODORO, DEEP_WORK, FREE, CUSTOM)
- * - status:           Oturum durumu (ACTIVE, PAUSED, COMPLETED, CANCELLED)
- * - roomId:           Eğer bir odada çalışıyorsa, oda ID'si (opsiyonel)
+ * - id:                  Benzersiz tanımlayıcı (UUID)
+ * - user:                Oturumu gerçekleştiren kullanıcı (FK → users.id)
+ * - startTime:           Oturumun başladığı an (UTC, sunucu zamanı)
+ * - endTime:             Oturumun bittiği an (UTC)
+ * - durationMinutes:     Toplam odaklanma süresi (dakika). Oturum bitince hesaplanır.
+ * - mode:                Çalışma modu (POMODORO, DEEP_WORK, FREE, CUSTOM)
+ * - status:              Oturum durumu (RUNNING, PAUSED, COMPLETED, CANCELLED)
+ * - roomId:              Eğer bir odada çalışıyorsa, oda ID'si (opsiyonel)
+ * - pausedAt:            Oturumun en son duraklatıldığı an
+ * - accumulatedSeconds:  Duraklatmaları önceki toplam geçen süre (saniye)
  */
 @Entity
 @Table(name = "focus_sessions")
@@ -77,8 +79,24 @@ public class FocusSession {
     @Builder.Default
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private SessionStatus status = SessionStatus.ACTIVE;
+    private SessionStatus status = SessionStatus.RUNNING;
 
     @Column(name = "room_id")
     private UUID roomId;
+
+    /**
+     * En son duraklatılma anı. Oturum PAUSED durumuna alındığında set edilir.
+     * Oturum devam ettirildiğinde (resume) sıfırlanır.
+     */
+    @Column(name = "paused_at")
+    private Instant pausedAt;
+
+    /**
+     * Duraklatılmadan önceki toplam geçen süre (saniye).
+     * Her pause işleminde önceki birikim + yeni geçen süre eklenir.
+     * finish() sırasında buradaki değer + son start'tan itibaren geçen süre = toplam.
+     */
+    @Builder.Default
+    @Column(name = "accumulated_seconds", nullable = false)
+    private Long accumulatedSeconds = 0L;
 }

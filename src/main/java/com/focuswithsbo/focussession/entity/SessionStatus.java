@@ -6,14 +6,14 @@ package com.focuswithsbo.focussession.entity;
  * Bir odaklanma oturumunun yaşam döngüsündeki olası durumlarını tanımlar.
  *
  * Durumlar:
- * - ACTIVE:     Oturum şu an devam ediyor, kullanıcı çalışıyor
- * - PAUSED:     Oturum duraklatıldı, kullanıcı mola veriyor
- * - COMPLETED:  Oturum başarıyla tamamlandı, süre kaydedildi
- * - CANCELLED:  Oturum kullanıcı tarafından iptal edildi, süre kaydedilmez
+ * - RUNNING:    Oturum şu an devam ediyor, kullanıcı aktif olarak çalışıyor
+ * - PAUSED:     Oturum duraklatıldı; accumulated_seconds güncellendi
+ * - COMPLETED:  Oturum başarıyla tamamlandı, istatistikler güncellendi
+ * - CANCELLED:  Oturum iptal edildi, istatistiklere yansıtılmaz
  */
 public enum SessionStatus {
 
-    ACTIVE,
+    RUNNING,
     PAUSED,
     COMPLETED,
     CANCELLED

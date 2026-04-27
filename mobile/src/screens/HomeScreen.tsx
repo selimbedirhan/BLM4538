@@ -1,11 +1,10 @@
 /**
- * HomeScreen — Ana Ekran (Placeholder)
+ * HomeScreen — Ana Ekran
  *
  * Başarılı giriş sonrası gösterilen ekran.
- * Sonraki haftalarda Radial Timer, istatistikler ve
- * odalar gibi özellikler eklenecek.
- *
- * Şu an için kullanıcı bilgilerini ve çıkış butonu gösterir.
+ * - Kullanıcı bilgileri ve günlük istatistikler
+ * - TimerScreen'e geçiş butonu (Odaklanmaya Başla)
+ * - Hızlı erişim butonları (Odalar, Arkadaşlar, Liderlik — sonraki haftalarda)
  */
 
 import React from 'react';
@@ -18,14 +17,17 @@ import {
   Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAuth } from '../context/AuthContext';
+import { MainStackParamList } from '../navigation/AppNavigator';
+
+type HomeNavProp = NativeStackNavigationProp<MainStackParamList, 'Home'>;
 
 export default function HomeScreen() {
   const { user, logout } = useAuth();
+  const navigation = useNavigation<HomeNavProp>();
 
-  // ------------------------------------------------------------------
-  //  Çıkış İşlemi
-  // ------------------------------------------------------------------
   const handleLogout = () => {
     Alert.alert(
       'Çıkış Yap',
@@ -44,9 +46,7 @@ export default function HomeScreen() {
     >
       <StatusBar barStyle="light-content" />
 
-      {/* ---------------------------------------------------------- */}
-      {/*  Üst Bölüm — Hoş Geldin Mesajı                             */}
-      {/* ---------------------------------------------------------- */}
+      {/* ── Üst — Hoş Geldin ───────────────────────────────────── */}
       <View style={styles.header}>
         <View style={styles.avatarContainer}>
           <Text style={styles.avatarText}>
@@ -59,56 +59,58 @@ export default function HomeScreen() {
         <Text style={styles.email}>{user?.email}</Text>
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/*  İstatistik Kartları (Placeholder)                          */}
-      {/* ---------------------------------------------------------- */}
+      {/* ── İstatistik Kartları ─────────────────────────────────── */}
       <View style={styles.statsContainer}>
         <View style={styles.statCard}>
           <Text style={styles.statIcon}>⏱️</Text>
-          <Text style={styles.statValue}>0 dk</Text>
-          <Text style={styles.statLabel}>Bugünkü Odaklanma</Text>
+          <Text style={styles.statValue}>
+            {(user as any)?.totalFocusMinutes ?? 0} dk
+          </Text>
+          <Text style={styles.statLabel}>Toplam Odaklanma</Text>
         </View>
         <View style={styles.statCard}>
           <Text style={styles.statIcon}>🔥</Text>
-          <Text style={styles.statValue}>0</Text>
+          <Text style={styles.statValue}>{(user as any)?.currentStreak ?? 0}</Text>
           <Text style={styles.statLabel}>Günlük Seri</Text>
         </View>
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/*  Orta Bölüm — Zamanlayıcı Placeholder                      */}
-      {/* ---------------------------------------------------------- */}
-      <View style={styles.timerPlaceholder}>
-        <View style={styles.timerCircle}>
-          <Text style={styles.timerText}>25:00</Text>
-          <Text style={styles.timerMode}>Pomodoro</Text>
-        </View>
-        <Text style={styles.comingSoon}>
-          🚧 Zamanlayıcı Hafta 5'te eklenecek
-        </Text>
-      </View>
+      {/* ── Odaklanmaya Başla Butonu ────────────────────────────── */}
+      <TouchableOpacity
+        style={styles.startButton}
+        activeOpacity={0.85}
+        onPress={() => navigation.navigate('Timer')}
+      >
+        <LinearGradient
+          colors={['#667eea', '#764ba2']}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={styles.startButtonGradient}
+        >
+          <Text style={styles.startButtonText}>▶  Odaklanmaya Başla</Text>
+        </LinearGradient>
+      </TouchableOpacity>
 
-      {/* ---------------------------------------------------------- */}
-      {/*  Hızlı Erişim Butonları (Placeholder)                       */}
-      {/* ---------------------------------------------------------- */}
+      {/* ── Hızlı Erişim Butonları ─────────────────────────────── */}
       <View style={styles.quickActions}>
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
           <Text style={styles.actionIcon}>🏠</Text>
           <Text style={styles.actionText}>Odalar</Text>
+          <Text style={styles.comingSoon}>Hafta 6</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
           <Text style={styles.actionIcon}>👥</Text>
           <Text style={styles.actionText}>Arkadaşlar</Text>
+          <Text style={styles.comingSoon}>Hafta 8</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionButton} activeOpacity={0.7}>
           <Text style={styles.actionIcon}>🏆</Text>
           <Text style={styles.actionText}>Liderlik</Text>
+          <Text style={styles.comingSoon}>Hafta 9</Text>
         </TouchableOpacity>
       </View>
 
-      {/* ---------------------------------------------------------- */}
-      {/*  Çıkış Butonu                                               */}
-      {/* ---------------------------------------------------------- */}
+      {/* ── Çıkış ──────────────────────────────────────────────── */}
       <TouchableOpacity
         style={styles.logoutButton}
         activeOpacity={0.7}
@@ -120,9 +122,6 @@ export default function HomeScreen() {
   );
 }
 
-// ====================================================================
-//  Stiller
-// ====================================================================
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -163,7 +162,7 @@ const styles = StyleSheet.create({
   statsContainer: {
     flexDirection: 'row',
     gap: 12,
-    marginBottom: 28,
+    marginBottom: 24,
   },
   statCard: {
     flex: 1,
@@ -189,35 +188,25 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.5)',
     textAlign: 'center',
   },
-  timerPlaceholder: {
+  startButton: {
+    borderRadius: 18,
+    overflow: 'hidden',
+    marginBottom: 24,
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.4,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  startButtonGradient: {
+    paddingVertical: 18,
     alignItems: 'center',
-    marginBottom: 28,
   },
-  timerCircle: {
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    backgroundColor: 'rgba(102, 126, 234, 0.1)',
-    borderWidth: 3,
-    borderColor: 'rgba(102, 126, 234, 0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 14,
-  },
-  timerText: {
-    fontSize: 40,
-    fontWeight: '200',
-    color: '#FFFFFF',
-    letterSpacing: 2,
-  },
-  timerMode: {
-    fontSize: 14,
-    color: 'rgba(255, 255, 255, 0.45)',
-    marginTop: 4,
-  },
-  comingSoon: {
-    fontSize: 13,
-    color: 'rgba(255, 255, 255, 0.35)',
+  startButtonText: {
+    color: '#fff',
+    fontSize: 18,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
   quickActions: {
     flexDirection: 'row',
@@ -228,19 +217,24 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(255, 255, 255, 0.07)',
     borderRadius: 14,
-    paddingVertical: 16,
+    paddingVertical: 14,
     alignItems: 'center',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.1)',
   },
   actionIcon: {
-    fontSize: 24,
-    marginBottom: 6,
+    fontSize: 22,
+    marginBottom: 4,
   },
   actionText: {
     fontSize: 12,
     color: 'rgba(255, 255, 255, 0.7)',
     fontWeight: '500',
+    marginBottom: 2,
+  },
+  comingSoon: {
+    fontSize: 10,
+    color: 'rgba(255,255,255,0.3)',
   },
   logoutButton: {
     alignItems: 'center',

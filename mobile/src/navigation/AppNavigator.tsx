@@ -5,10 +5,9 @@
  * kullanıcıyı uygun ekranlara yönlendirir:
  *
  * - Oturum kapalı → Auth Stack (Welcome, Login, Register)
- * - Oturum açık  → Main Stack (Home)
+ * - Oturum açık  → Main Stack (Home, Timer)
  *
  * React Navigation Native Stack kullanılır.
- * Native Stack, platform-native navigasyon animasyonları sağlar.
  */
 
 import React from 'react';
@@ -22,27 +21,40 @@ import WelcomeScreen from '../screens/WelcomeScreen';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
+import TimerScreen from '../screens/TimerScreen';
 
-// ------------------------------------------------------------------
-//  Stack Navigator Tanımları
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
+//  Tip Tanımları — Navigation prop'larında kullanılır
+// ─────────────────────────────────────────────────────────────────────
 
-/** Auth Stack — Oturum açılmamışken gösterilen ekranlar */
-const AuthStack = createNativeStackNavigator();
+export type AuthStackParamList = {
+  Welcome: undefined;
+  Login: undefined;
+  Register: undefined;
+};
 
-/** Main Stack — Oturum açıldıktan sonra gösterilen ekranlar */
-const MainStack = createNativeStackNavigator();
+export type MainStackParamList = {
+  Home: undefined;
+  Timer: undefined;
+};
 
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
+//  Stack Navigator'lar
+// ─────────────────────────────────────────────────────────────────────
+
+const AuthStack = createNativeStackNavigator<AuthStackParamList>();
+const MainStack = createNativeStackNavigator<MainStackParamList>();
+
+// ─────────────────────────────────────────────────────────────────────
 //  Auth Stack Navigator
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
 function AuthNavigator() {
   return (
     <AuthStack.Navigator
       screenOptions={{
-        headerShown: false,             // Özel header kullanıyoruz
-        animation: 'slide_from_right',  // iOS tarzı geçiş animasyonu
-        contentStyle: { backgroundColor: '#0f0c29' }, // Geçiş sırasında arka plan rengi
+        headerShown: false,
+        animation: 'slide_from_right',
+        contentStyle: { backgroundColor: '#0f0c29' },
       }}
     >
       <AuthStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -52,29 +64,41 @@ function AuthNavigator() {
   );
 }
 
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
 //  Main Stack Navigator
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
 function MainNavigator() {
   return (
     <MainStack.Navigator
       screenOptions={{
         headerShown: false,
         contentStyle: { backgroundColor: '#0f0c29' },
+        animation: 'slide_from_right',
       }}
     >
       <MainStack.Screen name="Home" component={HomeScreen} />
+      <MainStack.Screen
+        name="Timer"
+        component={TimerScreen}
+        options={{
+          // Timer ekranında geri butonu göster
+          headerShown: true,
+          headerTitle: 'Zamanlayıcı',
+          headerStyle: { backgroundColor: '#0f0c29' },
+          headerTintColor: '#667eea',
+          headerTitleStyle: { color: '#fff', fontWeight: '700' },
+        }}
+      />
     </MainStack.Navigator>
   );
 }
 
-// ------------------------------------------------------------------
-//  Root Navigator — Auth durumuna göre stack seçimi
-// ------------------------------------------------------------------
+// ─────────────────────────────────────────────────────────────────────
+//  Root Navigator
+// ─────────────────────────────────────────────────────────────────────
 export default function AppNavigator() {
   const { isAuthenticated, isLoading } = useAuth();
 
-  // Uygulama açıldığında token kontrolü yapılırken yükleniyor göster
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
